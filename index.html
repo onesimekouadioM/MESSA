@@ -1,0 +1,64 @@
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Flowable
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.pagesizes import A4
+
+path = "/mnt/data/Demande_de_rendez_vous_Melissa_Sagne.pdf"
+
+class FormFieldFlowable(Flowable):
+    def _init_(self, items):
+        super()._init_()
+        self.items = items
+        self.height = len(items) * 28
+
+    def draw(self):
+        c = self.canv
+        y = self.height - 18
+        for name, options in self.items:
+            c.setFont("Helvetica", 11)
+            c.drawString(0, y, name)
+            y -= 14
+            x = 10
+            for opt in options:
+                field_name = name[:20].replace(" ", "") + "" + opt
+                c.acroform.checkbox(
+                    name=field_name,
+                    x=x,
+                    y=y-2,
+                    buttonStyle='check',
+                    size=12,
+                    borderWidth=1,
+                    forceBorder=True
+                )
+                c.drawString(x+16, y, opt)
+                x += 70
+            y -= 22
+
+doc = SimpleDocTemplate(path, pagesize=A4)
+
+styles = getSampleStyleSheet()
+story = []
+
+story.append(Paragraph("Demande de rendez-vous à la belle Mélissa Sagne", styles["Title"]))
+story.append(Spacer(1, 20))
+
+story.append(Paragraph(
+    "Bonjour Mélissa, ce petit formulaire permet de connaître votre avis concernant une éventuelle rencontre avec Onesime.",
+    styles["BodyText"]
+))
+story.append(Spacer(1, 20))
+
+fields = [
+    ("Onesime a-t-il quelqu’un que vous appréciez particulièrement ?", ["Oui", "Non"]),
+    ("Onesime serait-il un bon choix pour vous ?", ["Oui", "Non"]),
+    ("Accepteriez-vous un rendez-vous avec lui ?", ["Oui", "Non"]),
+    ("Choisissez l'heure du rendez-vous (1 août 2026)", ["17h", "18h", "20h"]),
+]
+
+story.append(FormFieldFlowable(fields))
+story.append(Spacer(1, 20))
+
+story.append(Paragraph("Date proposée : 1 août 2026", styles["BodyText"]))
+
+doc.build(story)
+
+path
